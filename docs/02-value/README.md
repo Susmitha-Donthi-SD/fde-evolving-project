@@ -1,4 +1,4 @@
-# 02 · Value: problem statement (Increment 1.5)
+# 02 · Value: problem statement and process maps (Increments 1.5, 1.6)
 
 > **SYNTHETIC.** Built from the role-played Day 2 interviews in
 > [`../01-discovery/README.md`](../01-discovery/README.md). Northbridge Securities and every
@@ -160,6 +160,167 @@ open until Day 4.
 
 ---
 
+## Process maps (Increment 1.6, Try it 1)
+
+Following slide 32:
+1. Draw the five as-is steps in three swimlanes.
+2. Mark time, waits and handoffs.
+3. Add a source to each mark.
+4. Pick the option we lean towards.
+5. Redraw with the change, showing each approval.
+
+**Done when:** every as-is step has a source, and the to-be map shows where a person approves.
+
+The as-is map is drawn from the ops lead's walk-through of a real SSI break (yesterday,
+14:10), plus desk-wide figures. It is the **SSI mismatch** path. Price or quantity
+mismatches follow the same five steps, with the confirmation compared against the booked
+trade instead of the SSI record.
+
+### As-is map: handling an in-scope break today
+
+**Swimlanes:** Analyst (maker) · Checker (second analyst, four-eyes) · Counterparty.
+Systems the analyst opens are named inside each step.
+
+```mermaid
+flowchart LR
+  subgraph CP["Counterparty"]
+    C1["Receives email"]
+    C2["Replies<br/>⏳ ~2.5 h later, after chasing"]
+  end
+  subgraph CK["Checker (second analyst)"]
+    K1["Checks draft<br/>approves by reply-all 'OK'"]
+  end
+  subgraph AN["Analyst (maker)"]
+    A1["1 · Break flagged<br/>reads ticket · 1 min"]
+    A2["2 · Check records<br/>trade capture 2 min<br/>find PDF in mailbox 6 min 🔥<br/>compare SSI 3 min"]
+    A3["3 · Read the SOP<br/>ops wiki · 4 min<br/>2 versions disagree 🔥"]
+    A4["4 · Draft email<br/>+ wait for checker · 6 min"]
+    A5["5 · Resolve or escalate<br/>close ticket 3 min<br/>~35% escalate 🔥"]
+  end
+  A1 --> A2 --> A3 --> A4
+  A4 -- "handoff" --> K1
+  K1 -- "handoff" --> C1
+  C1 --> C2
+  C2 -- "handoff" --> A5
+  A2 -. "bad SSI record ~2/week<br/>⏳ ~1 day" .-> RD["Reference-data team"]
+  A5 -. "escalation" .-> SN["Senior analyst / compliance"]
+```
+
+🔥 = where time or errors pile up · ⏳ = wait · dashed line = handoff out of the team
+
+#### Marks: time, waits and handoffs, with sources
+
+| Step | What the analyst does (their words) | Time / wait / handoff | Source |
+|------|--------------------------------------|-----------------------|--------|
+| 1 · Break flagged | Ticket opens from the break file; analyst "reads the description" | ~1,200 breaks a day, ~1,800 peak (S) · **1 min** hands-on (S) · queue wait before pickup: unknown | Ops dashboard; sponsor; ops lead walk-through |
+| 2 · Check records | Pulls ISIN, quantity and settlement date from trade capture; opens the SSI database; hunts for the confirmation PDF in the shared mailbox; compares custodian, BIC and account | Trade capture **2 min** (S) · finding the PDF **6 min** (S), "the mailbox is the real system of record and it's a mess" · comparing **~3 min** (A, the rest of her 25 min) · **handoff:** bad SSI record → reference-data team, ~2 a week, **~1 day wait** (S) | Ops lead walk-through; systems inventory |
+| 3 · Read the SOP | Looks up the SSI SOP on the ops wiki | **4 min** (S) · 40+ SOP pages (S) · "two versions and they disagree on when to call versus email" (S) | Ops lead; project brief baseline |
+| 4 · Email the counterparty | Drafts the email; a colleague checks it; sent from the shared mailbox | **6 min** including waiting for the checker (S) · **handoff:** analyst → checker → counterparty · checker approval is "a reply-all saying OK" (S) · the last wrong-SSI incident came from a checker who didn't open the SSI database (S) · **wait:** reply at 16:40 for a 14:10 break, **~2.5 h elapsed** (S), with further chasing time not counted | Ops lead walk-through; compliance |
+| 5 · Resolve or escalate | Applies the fix, closes the ticket, or escalates | Closing **~3 min** (A) · **~35% escalated** (S), about half on "which SOP applies" (A) · **handoff:** senior or compliance · **~6% still open after T+2** (S) | Ticket tags; ops lead; ageing report |
+| **Total** | | **~25 min hands-on** for this break (S, her estimate), against the **22 min** desk average (S, ticket timestamps, unverified) · steps 2–3 are **~15 of 25 min** spent finding and reading, not deciding | |
+
+**What the map shows**
+- The analyst's real order is records before SOP. The deck's generic map has the SOP first. We drew the order she actually works in.
+- Most of the hands-on time is *gathering* (steps 2–3, ~15 min). Deciding and writing take ~6 min.
+- There are three handoffs: checker, counterparty and reference data. The counterparty wait (~2.5 h) is the longest clock, but it isn't hands-on time.
+- The four-eyes check exists, but it leaves no evidence of what the checker looked at.
+
+### Option we lean towards: B, a deterministic workflow
+
+| Option | Fit for the pilot slice |
+|--------|-------------------------|
+| A. Knowledge-base copilot | Cuts step 3 only (~4 min). Records hunting, the biggest cost, stays manual. |
+| **B. Deterministic workflow** ✅ | Both in-scope types follow the same fixed steps: look up records, compare, cite the SOP, draft. The language model is used only to classify and draft. It is predictable and auditable, which suits compliance's audit-trail ask. |
+| C. Agent with approval gate | More flexible than this slice needs; adds cost, control and security burden for two well-defined break types. Revisit for corporate actions. |
+
+This is a *lean*, not a decision. Day 5 (Increment 1.8) compares all three on fit, cost,
+feasibility, adoption and security.
+
+### To-be map: Option B, person kept at every approval
+
+**Swimlanes:**
+- System (new): assembles the case and drafts.
+- Analyst: decides and approves.
+- Counterparty: unchanged.
+
+The **checker lane** stays unless compliance confirms the system can be the "maker" (see U8 below).
+
+```mermaid
+flowchart LR
+  subgraph SY["System (new)"]
+    S1["1 · Break flagged<br/>case pack assembled:<br/>trade + SSI + matched confirmation<br/>+ cited SOP section"]
+    S2["2 · Classify + compare<br/>propose resolution<br/>draft message with sources"]
+    S3["Exception route<br/>low confidence · unknown type ·<br/>suspicious email text"]
+    S4["Send from shared mailbox<br/>log: who approved, what was sent,<br/>sources, timestamps"]
+  end
+  subgraph AN["Analyst"]
+    A1["3 · Review case pack + draft<br/>✅ APPROVE / ✏️ EDIT / ❌ REJECT<br/>~9 min incl. closing (A)"]
+    A2["Manual path<br/>today's steps 2–5"]
+    A3["5 · Resolve or escalate<br/>escalation carries the case pack"]
+  end
+  subgraph CP["Counterparty"]
+    C1["Receives email · replies<br/>⏳ unchanged"]
+  end
+  S1 --> S2
+  S2 -- "confident" --> A1
+  S2 -- "not confident" --> S3 --> A2
+  A1 -- "approved / edited" --> S4 --> C1
+  A1 -- "rejected" --> A2
+  C1 --> A3
+```
+
+Nothing reaches the counterparty without the ✅ step, and nothing is written to Settlement
+Core: that stays out of scope.
+
+#### What changes, and what does not
+
+| As-is step | To-be | Who | Changes? |
+|------------|-------|-----|----------|
+| 1 · Break flagged, read ticket | Case pack assembled automatically | System | Yes. Analyst opens one view, not four systems. |
+| 2 · Check records (~11 min) | Records pulled and compared automatically; mismatching fields highlighted | System; analyst verifies in step 3 | Yes. The biggest saving. |
+| 3 · Read the SOP (~4 min) | The cited SOP section is shown with the proposal | System; analyst reads the cited section only | Yes. Depends on one current SSI SOP version (U7). |
+| 4 · Draft + checker (~6 min) | Draft is ready; the analyst **approves, edits or rejects**, and the record shows what they saw | **Analyst approves** | Yes. Four-eyes is kept and now leaves evidence. |
+| Counterparty reply | Same mailbox, same wait | Counterparty | **No.** Chasing is out of scope for the pilot. |
+| 5 · Resolve or escalate | Analyst decides; an escalation arrives with the case pack attached | **Analyst** | Partly. Escalations should drop, since "which SOP?" is answered with a citation. |
+| Bad SSI record → reference data | Same handoff, flagged in the case pack | Reference-data team | **No.** SSI fixes stay with reference data. |
+| Low confidence, unknown type, suspicious email | Routed to the manual path, unchanged from today | Analyst | **No**, by design: a safe fallback. |
+
+**Where a person approves (done-when check):**
+1. ✅ The analyst approves, edits or rejects every draft before sending (step 3).
+2. ✅ The analyst decides every resolution and escalation (step 5).
+3. ✅ Exceptions go to the existing manual path, with today's four-eyes check.
+4. ✅ No step writes to Settlement Core.
+
+### The gap: feeds the value narrative and ROI model v1
+
+| | As-is (this break) | To-be (covered break) | Source |
+|-|--------------------|-----------------------|--------|
+| Hands-on minutes | ~25 (S) · desk average 22 (S) | ~9, including review and close (A, from the Day 2 worked example; measure in the Sprint 2 demo) | Ops lead; Day 2 deck |
+| Systems opened by the analyst | 4: trade capture, SSI database, mailbox, wiki (S) | 1 view (A) | Walk-through |
+| Handoffs inside the team | Analyst → checker (S) | None if U8 is confirmed; otherwise unchanged | Compliance |
+| Evidence of what the approver saw | None, reply-all "OK" (S) | Every approval logged with sources (target, C4) | Compliance |
+| Coverage | n/a | Share of in-scope breaks that get a proposal: **unknown**. 60% is the Day 2 example (A) | Sensitivity input for ROI |
+
+**Net, not gross:** the desk-wide in-scope average depends on coverage. At 60% coverage it
+is 0.6 × 9 + 0.4 × 22 = **14.2 min**, which misses the 11-minute target (C1). Coverage is the
+lever, and it goes first in ROI model v1's sensitivity line.
+
+**What must be built (from the gap):**
+1. Case-pack assembly with read-only lookups: trade capture and the SSI database.
+2. Confirmation matching from the shared mailbox.
+3. SOP retrieval that cites the document and section.
+4. Classification, comparison and draft generation, with confidence-based routing.
+5. An approve / edit / reject step that records approver, text, sources and timestamps.
+6. Send via the existing shared mailbox. Outbound only, after approval.
+
+**New unknown from mapping**
+
+| # | Unknown | Ask | By |
+|---|---------|-----|----|
+| U8 | Does compliance accept "the system" as maker and the analyst as checker, which removes the second-analyst handoff, or must a second person still check? | Farah Iqbal, compliance | Day 4 |
+
+---
+
 ## Pilot slice (one line for the root README, Lab 4)
 
 > SSI mismatch and price or quantity mismatch breaks, for one day-shift analyst team:
@@ -167,8 +328,7 @@ open until Day 4.
 > analyst approves before anything is sent; no writes to Settlement Core. Statement
 > confirmed 2026-12-30.
 
-## Next in this folder (Increment 1.6)
+## Next in this folder (rest of Increment 1.6)
 
-- As-is map: five steps in three swimlanes (analyst, checker, counterparty), with time, waits and handoffs marked, each with a source.
-- To-be map for the option we lean towards, showing where the analyst approves.
-- Value narrative (today → cost → change → proof → ask) and ROI model v1 with a sensitivity line on coverage.
+- Value narrative, in one page and one minute: today → cost → change → proof → ask.
+- ROI model v1: benefits, costs, assumptions, a sensitivity line on coverage, payback and confidence.
