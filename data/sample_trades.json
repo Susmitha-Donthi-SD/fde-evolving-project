@@ -1,0 +1,5 @@
+[
+  {"trade_id": "TRD-10001", "instrument": "US0378331005", "side": "BUY", "quantity": 5000, "price": 189.40, "trade_date": "2026-12-28", "settlement_date": "2026-12-29", "counterparty_id": "CP-ALPHA"},
+  {"trade_id": "TRD-10002", "instrument": "US912828XG55", "side": "SELL", "quantity": 1000000, "price": 101.52, "trade_date": "2026-12-28", "settlement_date": "2026-12-29", "counterparty_id": "CP-BETA"},
+  {"trade_id": "TRD-10003", "instrument": "IE00B4L5Y983", "side": "BUY", "quantity": 20000, "price": 98.10, "trade_date": "2026-12-28", "settlement_date": "2026-12-29", "counterparty_id": "CP-GAMMA"}
+]

@@ -1,0 +1,5 @@
+[
+  {"counterparty_id": "CP-ALPHA", "custodian": "Fictional Custody Bank", "bic": "FICTUS33XXX", "account": "000123456789"},
+  {"counterparty_id": "CP-BETA", "custodian": "Imaginary Trust Co", "bic": "IMAGGB2LXXX", "account": "000987654321"},
+  {"counterparty_id": "CP-GAMMA", "custodian": "Pretend Securities Services", "bic": "PRETIE2DXXX", "account": "000555444333"}
+]
