@@ -7,6 +7,15 @@
 Every number carries a source marker: **(S)** said, **(M)** measured, **(A)** assumed.
 Nothing below is **(M)** yet. Every baseline is still a figure we were told and must check.
 
+> **Owner: M1 · Client Lead, Sprint 1 · Susmitha Donthi.** Client Lead deliverables in this
+> file:
+> - **Problem statement** (Increment 1.5), with its v1.1 change record.
+> - **ROI model v1** (Increment 1.6), plus **ROI v1.1**, which replaces the placeholder run
+>   cost with the Day 4 cost model.
+>
+> The success criteria sheet is shared with Trust and Eval, who turn it into eval metrics.
+> Sections marked **[Client Lead · Day 5]** were added on 2026-12-31.
+
 ---
 
 ## The one-page statement
@@ -104,7 +113,8 @@ C4 and C6 guardrails.
 | C4 | Outbound messages or writes with no recorded analyst approval | No system measure today: approval is a reply-all "OK" (S, compliance) | **0, always.** One breach stops the pilot | Daily reconciliation of every sent message against its approval record (100%, not a sample) | Farah Iqbal, compliance | Every day of the pilot |
 | C5 | % of drafts approved without material edit, scored against a reviewer rubric | None, new measure (**guess**) | ≥ 70% (A) | Rubric scoring of approved and edited drafts, weekly sample of 30 | Builders, with the ops lead | From Sprint 2 demo; reviewed weekly |
 | C6 | Wrong-detail messages sent to counterparties | 2 last quarter (S, incident log, desk-wide) | No increase, pro rata for the pilot team | Incident log, monthly | Farah Iqbal, compliance | End of pilot |
-| C7 | Cost per in-scope break, ₹ | ₹440 (S, finance, contents unknown; labour alone ≈ ₹264, A) | **Open:** set once the cost model exists (1.7) and U2 is answered | Finance method, monthly | Rohan Mehta, sponsor | Target set Day 4 |
+| C7 | Cost per in-scope break, ₹ | ₹440 (S, finance, contents unknown; labour alone ≈ ₹264, A) | **Proposed [Client Lead · Day 5]: run cost ≤ ₹8 all-in per in-scope break (tokens + AWS services), and tokens ≤ ₹5.** The Option B estimate is ₹5.56 all-in (03-options §8). Pending sponsor confirmation; the labour side waits for U2 | Cost per in-scope break from tagged AWS bills and token logs, monthly; finance method for the ₹440 side | Rohan Mehta, sponsor | Proposed Day 5; confirm at the Day 6 readout |
+| C8 | **Accuracy [Client Lead · Day 5, proposed]:** % of in-scope breaks where the system gets the **break type** right **and cites the correct SOP**, scored against hand labels | None: new measure. Today's offline eval checks break type only, on 3 golden cases, with an 80% CI floor (`evals/run_evals.py`) | **≥ 90%** on the golden set before the pilot starts; **≥ 85%** on the weekly pilot sample | Offline: `make evals` on the golden set, grown from the 300 labelled pack tickets in `data/breaks.jsonl` (golden set v1 is Sprint 4, 4.1). Pilot: weekly sample of 50 covered breaks, hand-labelled by the ops lead's team | Mohan Nediyam, Trust and Eval, with Anita Desai | Golden-set gate before the pilot; weekly in the pilot |
 
 **Stop rule:** if C1 is not better than 18 minutes after two weekly iterations, or C4 is
 breached even once, stop and review with the sponsor and compliance before going on.
@@ -134,6 +144,21 @@ Anita Desai and Farah Iqbal observed.
 
 **Outcome: confirmed with changes** (2 changes, both applied above). The cost target stays
 open until Day 4.
+
+### Problem statement v1.1: proposed changes, pending re-confirmation [Client Lead · Day 5]
+
+The Day 3 statement above is kept **as the client confirmed it**. These changes come from the
+Day 4 cost model, the Day 5 options matrix and the synthetic data pack. They are read to Rohan
+Mehta at the Day 6 readout, and applied only after he confirms.
+
+| # | Change | Why | Status |
+|---|--------|-----|--------|
+| P1 | MEASURED gains **C7: run cost ≤ ₹8 all-in per in-scope break** | He said he would set the budget "once I see a cost model with a per-break number" (S). It now exists: ₹5.56 for Option B (03-options §8) | ⏳ Read on Day 6 |
+| P2 | ASK states the pilot's run cost: **≈ ₹58K for 6 weeks** (≈ ₹18K with S3 Vectors), plus the build | The fixed AWS floor dominates a small pilot (03-options §8) | ⏳ Read on Day 6 |
+| P3 | C3 baseline note: re-base the 35% to the **in-scope** escalation rate in week 0 | The synthetic pack shows in-scope escalations at 29.6% against 35% desk-wide (M-pack). A 25% target may be too easy, or wrongly based | ⏳ Ask Anita (R2-4) |
+| P4 | WE WILL stays **solution-free** | The Day 5 recommendation (Option B) belongs in 03-options, not in the statement (Lab 1 done-when check) | ✅ No change |
+| P5 | ASSUMING adds: "Coverage of ≥ 60% holds on email-sourced breaks" | 52% of in-scope pack breaks arrive by email (M-pack), and messy chains are the main coverage risk | ⏳ Read on Day 6 |
+| P6 | MEASURED gains **C8 accuracy**: correct break type and correct SOP cited, ≥ 90% on the golden set | Increment 1.4 requires an accuracy metric alongside time saved, cost per break and the safety metric. The Day 3 sheet had none | ⏳ Read on Day 6; Trust and Eval (Mohan Nediyam) to agree the method |
 
 ---
 
@@ -485,8 +510,122 @@ review-time numbers.
 
 ---
 
+## ROI model v1.1: run cost from the Day 4 cost model [Client Lead · Day 5]
+
+**What changed from v1:**
+- **Run cost:** the ₹5 Day 3 placeholder is replaced by Option B's **all-in** run cost from
+  [`../03-options/README.md`](../03-options/README.md) §8: tokens **₹2.04** per in-scope break
+  plus AWS services **$504 a month**, which is fixed, so it is counted per year, not per break.
+- **Build:** stays at **₹12M (A)**. No Day 4 build estimate exists yet. Platform and DevOps owes
+  one (Day 5 assignment). It is still the second-shakiest input.
+- **Everything else is unchanged:** 540 in-scope breaks a day, 250 days, 22 → 9 minutes, 60%
+  coverage, ₹12 a minute.
+
+### Run cost, rebuilt
+
+| Line | Calculation | ₹ a year |
+|------|-------------|----------|
+| Tokens (Option B) | ₹2.04 × 540 × 250 | ₹0.28M |
+| AWS services, OpenSearch Serverless vector store | $504 × 12 × ₹83 | ₹0.50M |
+| **All-in run cost (base)** | | **₹0.78M** (was ₹0.68M in v1) |
+| All-in with S3 Vectors as the vector store | tokens + $154 × 12 × ₹83 | ₹0.43M |
+
+### Base case (v1.1)
+
+```
+SAVED        0.6 × (22 − 9)                         = 7.8 min per in-scope break → 14.2 min average
+BENEFIT      7.8 min × 540 × 250 × ₹12              = ₹12.64M a year   (capacity released)
+RUN COST     tokens ₹0.28M + AWS services ₹0.50M    = ₹0.78M a year    (v1: ₹0.68M)
+BUILD        one-time                                = ₹12.0M (assumed, unchanged)
+NET          12.64 − 0.78                            = ₹11.86M a year
+PAYBACK      12.0 / 11.86                            = 12.1 months      (v1: 12.0)
+ROI YEAR 1   (11.86 − 12.0) / 12.0                   = −1.2%, roughly breakeven (v1: −0.3%)
+With S3 Vectors: net ₹12.21M · payback 11.8 months · ROI year 1 +1.7%
+```
+
+**What v1.1 tells the sponsor:** replacing the placeholder with the real cost model barely
+moves the answer (payback 12.0 → 12.1 months). **Run cost is about 6% of the benefit**, so it
+is not what decides the case. Coverage, review minutes and the build estimate decide it.
+
+### Sensitivity (v1.1): one input changed from the base
+
+| Case | Avg min per in-scope break | Net per year | Payback | ROI year 1 |
+|------|----------------------------|--------------|---------|------------|
+| **Base v1.1** (60% coverage, 9 min, ₹12/min, ₹12M build, ₹0.78M run) | 14.2 | ₹11.86M | 12.1 mo | −1.2% |
+| Coverage 40% | 16.8 | ₹7.65M | 18.8 mo | −36% |
+| Coverage 80% | 11.6 | ₹16.07M | 9.0 mo | +34% |
+| Coverage 85% (meets C1's 11 min) | 11.0 | ₹17.12M | 8.4 mo | +43% |
+| Covered break takes 12 min | 16.0 | ₹8.94M | 16.1 mo | −26% |
+| Covered break takes 6 min | 12.4 | ₹14.77M | 9.7 mo | +23% |
+| ₹20 per minute (finance's ₹440 ÷ 22, U2) | 14.2 | ₹20.28M | 7.1 mo | +69% |
+| Build ₹8M | 14.2 | ₹11.86M | 8.1 mo | +48% |
+| Build ₹16M | 14.2 | ₹11.86M | 16.2 mo | −26% |
+| Run cost doubles (₹1.56M: cold cache, long loops, region premium) | 14.2 | ₹11.08M | 13.0 mo | −8% |
+| S3 Vectors instead of OpenSearch (₹0.43M run) | 14.2 | ₹12.21M | 11.8 mo | +2% |
+| Baseline 22.5 min (in-scope pack mean, M-pack) | 14.4 | ₹12.34M | 11.7 mo | +3% |
+| **Downside:** 40% coverage and 12 min | 18.0 | ₹5.70M | 25.3 mo | −53% |
+| **Upside:** 80% coverage, 6 min and ₹20/min | 9.2 | ₹33.78M | 4.3 mo | +182% |
+
+**Sensitivity line (for the readout):** coverage still moves the answer most: payback is about
+19 months at 40% coverage and about 9 at 80%. Next come the ₹ per minute rate (U2) and the
+build estimate. A doubled run cost adds less than a month.
+
+### Cross-check: ROI by option (slice scale, same benefit method)
+
+This supports the Day 5 options matrix
+([`../03-options/README.md`](../03-options/README.md) §14–17). It is the value view of the
+"cost" and "fit" criteria.
+
+| Option | Minutes saved per in-scope break | Benefit a year | All-in run a year | Build (A) | Net a year | Payback |
+|--------|----------------------------------|----------------|-------------------|-----------|------------|---------|
+| A · Knowledge base | ~3: the SOP step falls from 4 min to ~1 min reading a cited answer (A) | ₹4.86M | ₹1.27M | ₹6M (guess) | ₹3.59M | **20.1 mo** |
+| **B · Workflow** | 7.8 (base above) | ₹12.64M | ₹0.78M | ₹12M | ₹11.86M | **12.1 mo** |
+| C · Agent | ~9.1, if the agent reaches 70% coverage (guess) | ₹14.74M | ₹1.76M | ₹16M (guess) | ₹12.98M | **14.8 mo** |
+
+**Two honest caveats:**
+1. **A could look better desk-wide.** If the ~3-minute SOP saving held on *all* 1,200 breaks,
+   not just the in-scope 540, A's benefit would be ₹10.8M and its payback about 7.6 months.
+   That saving is unmeasured, A still cannot reach C1 (≤ 11 min), and SOP reading time on
+   other break types is unknown. **This is the same cell the options matrix flags first (A's
+   fit): time the SOP step in the Sprint 2 demo.**
+2. **C's extra coverage is a guess.** No break type needs an agent (03-options), so 70% is an
+   upside assumption, and C still pays back more slowly than B.
+
+### What the pilot returns (v1.1)
+
+| | 6-week pilot (~30 working days, ~72 in-scope breaks a day) |
+|-|-------------------------------------------------------------|
+| Capacity released | 7.8 × 72 × 30 × ₹12 ≈ **₹0.20M** |
+| Run cost, all-in | **≈ ₹58K** with OpenSearch: tokens ₹4.4K + AWS services ₹53.5K, because the fixed floor runs all six weeks. ≈ ₹18K with S3 Vectors. **v1 said ₹0.01M** |
+| What it buys | Measured coverage, minutes per covered break and C1–C4, which turn the three shakiest inputs from (A) into (M) |
+
+### The ask, updated for the Day 6 readout
+
+> A 6-week pilot for one day-shift team: about 8 analysts and about 72 in-scope breaks a day.
+> The run cost is about ₹58K for the six weeks (about ₹18K if we use the cheaper vector store),
+> against about ₹0.20M of analyst time released. We ask you to:
+> - set a budget cap and the C7 target (≤ ₹8 per in-scope break);
+> - get three answers: compliance on "system as maker" (U8), the ticket-tag export (U1), and
+>   what is inside finance's ₹440 (U2).
+>
+> At scale, the slice pays back in about 12 months at today's ₹12 minute, or about 7 if
+> finance's ₹440 means a ₹20 minute.
+
+### Confidence (v1.1)
+
+| Number | v1 status | v1.1 status |
+|--------|-----------|-------------|
+| Run cost per in-scope break | Assumed (₹5, deck) | **Modelled**: ₹5.56 all-in from tokens per step and AWS list prices (03-options §2–8). Becomes (M) from tagged bills in the pilot |
+| Build | Assumed (₹12M, deck) | **Still assumed.** Platform and DevOps estimate owed |
+| Coverage 60%; 9 min per covered break | Assumed | Still assumed. Shakiest; measured in the Sprint 2 demo, then pilot weeks 1–2 |
+| ₹12 a minute | Said (HR) | Still said. U2 overdue |
+| 22 min; 45% in scope | Said | Said. The synthetic pack agrees (22.5 min; 45%), but it was built from these figures, so it doesn't confirm them. U1 and U3 overdue |
+
+---
+
 ## Next in this folder
 
-- Replace the ₹5 run cost and ₹12M build with the Day 4 token and cost model (1.7); recompute payback.
-- Re-run the sensitivity table once U1 (volume share), U2 (₹ per minute) and U8 (maker/checker) are answered.
-- Carry the narrative and the sensitivity line into the Day 5 options matrix (1.8) and the sprint review readout (1.9).
+- ✅ ~~Replace the ₹5 run cost with the Day 4 token and cost model (1.7); recompute payback.~~ Done in ROI v1.1 (Client Lead, Day 5).
+- Replace the ₹12M build with the Platform and DevOps estimate; recompute payback.
+- Re-run the sensitivity table once U1 (volume share), U2 (₹ per minute) and U8 (maker/checker) are answered (round 2, [`../01-discovery/interview-programme.md`](../01-discovery/interview-programme.md)).
+- ✅ Carried into the Day 5 options matrix (1.8). Next: the sprint review readout (1.9), with problem statement changes P1–P5 read to the sponsor for re-confirmation.

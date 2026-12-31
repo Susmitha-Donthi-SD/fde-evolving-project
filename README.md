@@ -8,13 +8,24 @@ Project brief: [`docs/Evolving_Project_Settlement_Desk_Copilot.pdf`](docs/Evolvi
 
 ## Team and roles (rotate every sprint)
 
-| Member | Sprint 1 | Sprint 2 | Sprint 3 | Sprint 4 |
-|--------|----------|----------|----------|----------|
-| M1 | Client Lead | | | |
-| M2 | Solution Architect | | | |
-| M3 | AI Builder | | | |
-| M4 | Platform and DevOps | | | |
-| M5 | Trust and Eval | | | |
+8 members. Role numbers follow the brief: 1 Client Lead, 2 Solution Architect, 3 AI Builder,
+4 Platform and DevOps, 5 Trust and Eval. Each member links their own role log in
+[`docs/role-logs/`](docs/role-logs/).
+
+| Member | Sprint 1 (Week 1) | Sprint 2 | Sprint 3 | Sprint 4 |
+|--------|-------------------|----------|----------|----------|
+| M1 · Susmitha Donthi | 1 · Client Lead ([role log](docs/role-logs/sprint-1-M1-client-lead-susmitha-donthi.md)) | | | |
+| M2 · Pranav Achrekar | 3 · AI Builder | | | |
+| M3 · Mohit Gupta | 4 · Platform and DevOps | | | |
+| M4 · Mohan Nediyam | 5 · Trust and Eval | | | |
+| M5 · Vijay Ingawale | To be allocated | | | |
+| M6 · Shivendra Mishra | To be allocated | | | |
+| M7 · Prabhat Chaurasiya (new addition) | To be allocated | | | |
+| M8 · Amar Singh | To be allocated | | | |
+
+> **Open:** no one holds **2 · Solution Architect** in Sprint 1 yet. Its deliverables (solution
+> spectrum scan, options matrix, cost model with the Pricing Calculator) are drafted in
+> `docs/03-options/` and need an owner from M5–M8.
 
 ## Layout
 

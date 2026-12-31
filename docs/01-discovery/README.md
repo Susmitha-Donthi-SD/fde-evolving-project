@@ -3,6 +3,13 @@
 > **SYNTHETIC.** Every person, number and quote below is invented for the FDE Capability
 > Program role-play. Northbridge Securities is fictional. No real client data.
 
+> **Sprint 1 Client Lead (M1 · Susmitha Donthi):** led all three interviews below (Increment
+> 1.3). Client Lead files in this folder:
+> - [`stakeholder-map.md`](stakeholder-map.md): Increment 1.1, 14 stakeholders, grid, interview plan per person.
+> - [`interview-programme.md`](interview-programme.md): how the interviews are run, the U1–U8 tracker, round 2 plans.
+> - [`pain-point-screen.md`](pain-point-screen.md): Increment 1.2, 16 pain points tagged Rule, RPA, Workflow, RAG or Agent; 14 rejected as agent candidates.
+> - [`problem-statement.md`](problem-statement.md): Increment 1.5, a pointer to the confirmed statement in `02-value/`, with a summary.
+
 Three 15-minute role-played interviews, run on Day 2 using the interview arc:
 **Open → Walk the case → Quantify → Constraints → Success and close.**
 
@@ -277,6 +284,9 @@ PEOPLE    Farah Iqbal (compliance); NEW: records management; legal (retention of
 
 ### Break types tagged with evidence (seed for the Increment 1.2 "is it an agent?" screen)
 
+> First pass from Day 2, kept for history. The screen that meets Increment 1.2 is
+> [`pain-point-screen.md`](pain-point-screen.md): one tag per pain point, process pain points included.
+
 | Break type | Share | Evidence from interviews | First tag | Agent candidate? |
 |------------|-------|--------------------------|-----------|------------------|
 | SSI mismatch | 28% | Ops lead: "check a reference record, then email"; compliance: four-eyes on the email | Workflow + LLM draft, human approval | Partly (draft only) |
@@ -312,6 +322,8 @@ At least two types (allocation, insufficient securities) are rejected as agent c
 | U7 | Which SSI SOP version is current | Ops wiki owner | Sprint 2 (before RAG) |
 
 ### New stakeholders for the stakeholder map (Increment 1.1 update)
+
+> ✅ Folded into [`stakeholder-map.md`](stakeholder-map.md) v1 by the Client Lead (M1), Day 5.
 
 - Finance business partner: owns the cost-per-break figure. Influence medium, interest medium.
 - Vikram Rao, InfoSec: sceptic and gatekeeper. Influence high.
