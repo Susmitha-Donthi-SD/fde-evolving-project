@@ -21,10 +21,21 @@
 | 12 · The ask | Susmitha Donthi | 0:40 |
 | **Total** | | **10:00** |
 
+## Files
+
+| File | What | How it was made |
+|------|------|-----------------|
+| `readout-deck.md` | **Source of truth.** Edit this one | Marp Markdown |
+| `readout-deck.html` | Full-fidelity slides in a browser: open it and use the arrow keys (`F` for full screen, `P` for presenter view with notes) | `npx @marp-team/marp-cli … --html` |
+| `readout-deck.pptx` | **Editable PowerPoint**: native text boxes and tables, speaker notes in the presenter notes; 17 slides (12 + backup) | Built from the Markdown with `python-pptx`, because SageMaker Studio has no browser for Marp's own PPTX export. Styling is simpler than the HTML; check the layout in PowerPoint before presenting |
+
+If you edit the Markdown, regenerate both files, or edit the PPTX directly and accept that it
+drifts from the source.
+
 ## Render to slides
 
 The deck is [Marp](https://marp.app/) Markdown. Preview it in VS Code with the "Marp for VS Code"
-extension, or render it from the repo root:
+extension, or render it from the repo root on a machine with Chrome, Edge or Firefox installed:
 
 ```bash
 npx @marp-team/marp-cli docs/sprint-1-readout/readout-deck.md --pptx   # PowerPoint
